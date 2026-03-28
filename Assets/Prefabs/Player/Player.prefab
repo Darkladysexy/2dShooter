@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: 479329620869342559}
   - component: {fileID: 3179683318040674283}
   - component: {fileID: -4525970002833453549}
+  - component: {fileID: -417547631338506728}
+  - component: {fileID: -8561280287170219017}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -132,8 +134,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcba33f7f009a424e8f7a603aaec8262, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Controller
-  animator: {fileID: 0}
-  myRigidbody: {fileID: 0}
+  animator: {fileID: 9100000, guid: 5b1ea56bfe7a7e648a1338743a2888bc, type: 2}
+  myRigidbody: {fileID: 7362689737747951099}
   moveSpeed: 10
   rotationSpeed: 60
   aimMode: 0
@@ -156,6 +158,7 @@ MonoBehaviour:
   currentHealth: 1
   invincibilityTime: 3
   isAlwaysInvincible: 0
+  m_preventKnockback: 1
   useLives: 1
   currentLives: 3
   maximumLives: 5
@@ -276,7 +279,42 @@ MonoBehaviour:
   teamId: 0
   damageAmount: 1
   hitEffect: {fileID: 6229913163069739088, guid: d6029318d740811488fd5dd38a7e1ce1, type: 3}
+  missTextPrefab: {fileID: 0}
   destroyAfterDamage: 0
   dealDamageOnTriggerEnter: 1
   dealDamageOnTriggerStay: 0
   dealDamageOnCollision: 0
+--- !u!114 &-417547631338506728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2722516783496428153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72589f0a6b24ee44f979792c272af672, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBlinkEffect
+  m_spriteRenderer: {fileID: 4226939824572840574}
+  m_health: {fileID: 1708865352866518510}
+  m_blinkInterval: 0.1
+  m_blinkMinAlpha: 0.15
+--- !u!114 &-8561280287170219017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2722516783496428153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fb4f04a964d64247bf372ea5ae7f401, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerJumpCrouchController
+  m_jumpScale: {x: 1.5, y: 1.5, z: 1}
+  m_crouchScale: {x: 0.6, y: 0.6, z: 1}
+  m_playerCollider: {fileID: 0}
+  m_normalColliderSize: {x: 0.8, y: 0.8}
+  m_jumpColliderSize: {x: 1.2, y: 1.2}
+  m_crouchColliderSize: {x: 0.5, y: 0.5}

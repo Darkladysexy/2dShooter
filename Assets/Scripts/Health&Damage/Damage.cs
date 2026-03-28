@@ -16,6 +16,8 @@ public class Damage : MonoBehaviour
     public int damageAmount = 1;
     [Tooltip("Prefab to spawn after doing damage")]
     public GameObject hitEffect = null;
+    [Tooltip("Prefab chữ MISS! — gán vào Damage component của đạn địch")]
+    public GameObject missTextPrefab = null;
     [Tooltip("Whether or not to destroy the attached game object after dealing damage")]
     public bool destroyAfterDamage = true;
     [Tooltip("Whether or not to apply damage when triggers collide")]
@@ -93,6 +95,32 @@ public class Damage : MonoBehaviour
         {
             if (collidedHealth.teamId != this.teamId)
             {
+                // Nếu player đang ngồi → đạn hụt, hiện MISS!
+                var crouchCtrl = collisionGameObject.GetComponent<PlayerJumpCrouchController>();
+                if (crouchCtrl != null && crouchCtrl.IsCrouching)
+                {
+                    if (missTextPrefab != null)
+                    {
+                        var canvas = FindObjectOfType<Canvas>();
+                        if (canvas != null)
+                        {
+                            var missTextInstance = Instantiate(missTextPrefab,
+                                collisionGameObject.transform.position + new Vector3(0f, 1.2f, 0f),
+                                Quaternion.identity,
+                                canvas.transform);
+
+                            // Đặt vị trí UI ở giữa Canvas (0, 0)
+                            var rectTransform = missTextInstance.GetComponent<RectTransform>();
+                            if (rectTransform != null)
+                            {
+                                rectTransform.anchoredPosition = Vector2.zero;
+                            }
+                        }
+                    }
+                    if (destroyAfterDamage) Destroy(gameObject);
+                    return;
+                }
+
                 collidedHealth.TakeDamage(damageAmount);
                 if (hitEffect != null)
                 {

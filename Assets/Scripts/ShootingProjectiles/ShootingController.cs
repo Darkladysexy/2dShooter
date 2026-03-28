@@ -35,6 +35,8 @@ public class ShootingController : MonoBehaviour
 
     //The input manager which manages player input
     private InputManager inputManager = null;
+    // Tham chiếu đến trạng thái nhảy/ngồi của player
+    private PlayerJumpCrouchController m_jumpCrouchController;
 
     /// <summary>
     /// Description:
@@ -83,6 +85,9 @@ public class ShootingController : MonoBehaviour
                 Debug.LogError("Player Shooting Controller can not find an InputManager in the scene, there needs to be one in the " +
                     "scene for it to run");
             }
+
+            if (m_jumpCrouchController == null)
+                m_jumpCrouchController = GetComponent<PlayerJumpCrouchController>();
         }
     }
 
@@ -98,11 +103,12 @@ public class ShootingController : MonoBehaviour
     {
         if (isPlayerControlled)
         {
-            if (inputManager.firePressed || inputManager.fireHeld)
+            // Continuous firing: fire while mouse button is held
+            if (inputManager.fireHeld)
             {
                 Fire();
             }
-        }   
+        }
     }
 
     /// <summary>
@@ -147,12 +153,22 @@ public class ShootingController : MonoBehaviour
             // Create the projectile
             GameObject projectileGameObject = Instantiate(projectilePrefab, transform.position, transform.rotation, null);
 
+            // Add spawn offset to prevent immediate collision with player
+            Vector3 spawnOffset = transform.up * 1.0f;
+            projectileGameObject.transform.position = transform.position + spawnOffset;
+
             // Account for spread
             Vector3 rotationEulerAngles = projectileGameObject.transform.rotation.eulerAngles;
             rotationEulerAngles.z += Random.Range(-projectileSpread, projectileSpread);
             projectileGameObject.transform.rotation = Quaternion.Euler(rotationEulerAngles);
 
-            // Keep the heirarchy organized
+            // Change layer to PenetratingProjectile when player is jumping
+            if (isPlayerControlled && m_jumpCrouchController != null && m_jumpCrouchController.IsJumping)
+            {
+                projectileGameObject.layer = LayerMask.NameToLayer("PenetratingProjectile");
+            }
+
+            // Keep the hierarchy organized
             if (projectileHolder != null)
             {
                 projectileGameObject.transform.SetParent(projectileHolder);

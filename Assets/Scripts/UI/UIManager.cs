@@ -238,16 +238,29 @@ public class UIManager : MonoBehaviour
 
     /// <summary>
     /// Description:
-    /// Goes to a page by that page's name
-    /// Inputs: 
+    /// Goes to a page by that page's name.
+    /// Searches through pages array to find matching page name.
+    /// Returns early with warning if page not found.
+    ///
+    /// Inputs:
     /// string pageName
-    /// Returns: 
+    /// Returns:
     /// void (no return)
     /// </summary>
     /// <param name="pageName">The name of the page in the game you want to go to, if their are duplicates this picks the first found</param>
     public void GoToPageByName(string pageName)
     {
-        UIPage page = pages.Find(item => item.name == pageName);
+        // Find page by name, skip null elements in array
+        UIPage page = pages.Find(item => item != null && item.name == pageName);
+
+        // Safety check: if page not found, log warning and return
+        if (page == null)
+        {
+            Debug.LogWarning($"[UIManager] Page không tìm thấy: '{pageName}'. Kiểm tra lại tên page hoặc UIManager.pages[] array");
+            return;
+        }
+
+        // Go to the found page
         int pageIndex = pages.IndexOf(page);
         GoToPage(pageIndex);
     }

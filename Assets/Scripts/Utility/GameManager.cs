@@ -10,6 +10,7 @@ using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance = null;
+    private const string k_checkpointKey = "checkpoint";
 
     [Tooltip("The UIManager component which manages the current scene's UI")]
     public UIManager uiManager = null;
@@ -123,6 +124,11 @@ public class GameManager : MonoBehaviour
         UpdateUIElements();
     }
 
+    public static void ResetCheckpoint()
+    {
+        PlayerPrefs.SetInt("checkpoint", 0);
+    }
+
     public static void UpdateUIElements()
     {
         if (instance != null && instance.uiManager != null)
@@ -134,6 +140,10 @@ public class GameManager : MonoBehaviour
     public void LevelCleared()
     {
         PlayerPrefs.SetInt("score", score);
+        // Lưu màn tiếp theo làm checkpoint (không lưu nếu đây là màn cuối cùng)
+        int clearedIndex = SceneManager.GetActiveScene().buildIndex;
+        if (clearedIndex < SceneManager.sceneCountInBuildSettings - 1)
+            PlayerPrefs.SetInt(k_checkpointKey, clearedIndex + 1);
         if (uiManager != null)
         {
             player.SetActive(false);

@@ -17,15 +17,25 @@ public class Health : MonoBehaviour
     public int currentHealth = 1;
     public float invincibilityTime = 3f;
     public bool isAlwaysInvincible = false;
+    [SerializeField] private bool m_preventKnockback = true;
 
     [Header("Lives settings")]
     public bool useLives = false;
     public int currentLives = 3;
     public int maximumLives = 5;
 
+    private float originalGravityScale = 1f; // Store original gravity scale
+
     void Start()
     {
         SetRespawnPoint(transform.position);
+
+        // Store original gravity scale
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            originalGravityScale = rb.gravityScale;
+        }
     }
 
     void Update()
@@ -35,6 +45,8 @@ public class Health : MonoBehaviour
 
     private float timeToBecomeDamagableAgain = 0;
     private bool isInvincableFromDamage = false;
+    /// <summary>Trạng thái bất tử — dùng bởi PlayerBlinkEffect để nhấp nháy sprite.</summary>
+    public bool IsInvincible => isInvincableFromDamage;
 
     private void InvincibilityCheck()
     {
@@ -45,15 +57,63 @@ public class Health : MonoBehaviour
     }
 
     private Vector3 respawnPosition;
+
+    /// <summary>
+    /// Description:
+    /// Sets the checkpoint position where player will respawn.
+    ///
+    /// Inputs:
+    /// Vector3 newRespawnPosition
+    /// Returns:
+    /// void (no return)
+    /// </summary>
     public void SetRespawnPoint(Vector3 newRespawnPosition)
     {
         respawnPosition = newRespawnPosition;
     }
 
+    /// <summary>
+    /// Description:
+    /// Respawns player at saved checkpoint position.
+    /// Resets health, velocity, gravity, and re-enables movement/shooting components.
+    /// Also resets firing input state.
+    ///
+    /// Inputs:
+    /// none
+    /// Returns:
+    /// void (no return)
+    /// </summary>
     void Respawn()
     {
         transform.position = respawnPosition;
         currentHealth = defaultHealth;
+
+        // Reset velocity to prevent momentum after respawn
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            rb.gravityScale = originalGravityScale;
+        }
+
+        // Re-enable player movement
+        var playerMovement = GetComponent<Controller>();
+        if (playerMovement != null)
+            playerMovement.enabled = true;
+
+        // Re-enable shooting
+        var shootingController = GetComponent<ShootingController>();
+        if (shootingController != null)
+            shootingController.enabled = true;
+
+        // Reset firing state
+        var inputManager = FindObjectOfType<InputManager>();
+        if (inputManager != null)
+        {
+            inputManager.firePressed = false;
+            inputManager.fireHeld = false;
+        }
     }
 
     public void TakeDamage(int damageAmount)
@@ -64,6 +124,12 @@ public class Health : MonoBehaviour
 
         timeToBecomeDamagableAgain = Time.time + invincibilityTime;
         isInvincableFromDamage = true;
+
+        if (m_preventKnockback)
+        {
+            var rb = GetComponent<Rigidbody2D>();
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+        }
         currentHealth -= damageAmount;
 
         CheckDeath();
@@ -95,6 +161,23 @@ public class Health : MonoBehaviour
     public void Die()
     {
         if (deathEffect != null) Instantiate(deathEffect, transform.position, transform.rotation, null);
+
+        // Disable player movement when dead
+        var playerMovement = GetComponent<Controller>();
+        if (playerMovement != null) playerMovement.enabled = false;
+
+        // Stop firing
+        var shootingController = GetComponent<ShootingController>();
+        if (shootingController != null) shootingController.enabled = false;
+
+        // Stop velocity
+        var rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            rb.gravityScale = 0f;
+        }
 
         if (useLives) HandleDeathWithLives();
         else HandleDeathWithoutLives();

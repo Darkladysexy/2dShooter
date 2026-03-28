@@ -54,6 +54,9 @@ public class InputManager : MonoBehaviour
         fireHeld = default;
 
         pausePressed = default;
+
+        jumpHeld = default;
+        crouchHeld = default;
     }
 
     [Header("Player Movement Input")]
@@ -99,7 +102,9 @@ public class InputManager : MonoBehaviour
 
     /// <summary>
     /// Description:
-    /// Reads the fire input from the input action's call back context
+    /// Reads the fire input from the input action's callback context.
+    /// Handles Hold interaction with started/performed/canceled phases.
+    ///
     /// Input:
     /// InputAction.CallbackContext context
     /// Returns:
@@ -108,25 +113,26 @@ public class InputManager : MonoBehaviour
     /// <param name="context">The input action callback context meant to be read for firing</param>
     public void ReadFireInput(InputAction.CallbackContext context)
     {
-        firePressed = !context.canceled;
-        fireHeld = !context.canceled;
-        StartCoroutine("ResetFireStart");
+        if (context.started)
+        {
+            // First frame of button press
+            firePressed = true;
+            fireHeld = true;
+        }
+        else if (context.performed)
+        {
+            // Repeated frames while button held (Hold interaction)
+            firePressed = false;
+            fireHeld = true;
+        }
+        else if (context.canceled)
+        {
+            // Button released
+            firePressed = false;
+            fireHeld = false;
+        }
     }
 
-    /// <summary>
-    /// Description
-    /// Coroutine that resets the fire pressed variable after one frame
-    /// Inputs:
-    /// none
-    /// Returns: 
-    /// IEnumerator
-    /// </summary>
-    /// <returns>IEnumerator: Allows this to function as a coroutine</returns>
-    private IEnumerator ResetFireStart()
-    {
-        yield return new WaitForEndOfFrame();
-        firePressed = false;
-    }
 
     [Header("Pause Input")]
     public bool pausePressed;
@@ -149,5 +155,23 @@ public class InputManager : MonoBehaviour
     {
         yield return new WaitForEndOfFrame();
         pausePressed = false;
+    }
+
+    [Header("Jump / Crouch Input")]
+    [Tooltip("True khi đang giữ Space — player to ra, đạn xuyên chướng ngại vật")]
+    public bool jumpHeld;
+    [Tooltip("True khi đang giữ Ctrl — player nhỏ lại, đạn địch hụt")]
+    public bool crouchHeld;
+
+    /// <summary>Đọc input Jump từ PlayerInput Action Event.</summary>
+    public void ReadJumpInput(InputAction.CallbackContext context)
+    {
+        jumpHeld = !context.canceled;
+    }
+
+    /// <summary>Đọc input Crouch từ PlayerInput Action Event.</summary>
+    public void ReadCrouchInput(InputAction.CallbackContext context)
+    {
+        crouchHeld = !context.canceled;
     }
 }

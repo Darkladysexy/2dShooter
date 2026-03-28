@@ -139,6 +139,5 @@ public class ScreenshotUtility : MonoBehaviour
 
         // Take the actual screenshot and save it
         ScreenCapture.CaptureScreenshot(pathname, m_ScaleFactor);
-        Debug.Log("Screenshot captured at " + pathname);
     }
 }
